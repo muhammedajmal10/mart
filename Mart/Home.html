@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MART — Product Dashboard</title>
+
+ 
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+ 
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+
+  <header>
+    <div class="logo">MA<span>RT</span></div>
+    <div class="header-right">
+
+      
+      <div class="search-wrap">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Search products…" autocomplete="off"/>
+      </div>
+
+      
+      <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+        <svg id="themeIcon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      
+      <button class="icon-btn" id="cartBtn" title="Open cart" aria-label="Open cart">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+
+    </div>
+  </header>
+
+  
+  <div class="controls">
+    <button class="pill-btn active" data-cat="all">All</button>
+    <button class="pill-btn" data-cat="electronics">Electronics</button>
+    <button class="pill-btn" data-cat="jewelery">Jewelry</button>
+    <button class="pill-btn" data-cat="men's clothing">Men's</button>
+    <button class="pill-btn" data-cat="women's clothing">Women's</button>
+    <div class="spacer"></div>
+    <div class="sort-wrap">
+      <span class="sort-label">Sort</span>
+      <select id="sortSelect">
+        <option value="default">Default</option>
+        <option value="price-asc">Price high-low</option>
+        <option value="price-desc">Price low-high</option>
+        <option value="rating">Top Rated</option>
+        <option value="name">A → Z</option>
+      </select>
+    </div>
+  </div>
+
+  
+  <div class="stats-bar">
+    <div class="stat">Showing <strong id="countDisplay">–</strong> products</div>
+    <div class="stat">Page <strong id="pageDisplay">1</strong></div>
+    <div class="stat">Sort <strong id="sortDisplay">DEFAULT</strong></div>
+  </div>
+
+  <div class="grid-wrap">
+
+    
+    <div id="loadingState" style="display:flex;">
+      <div class="loader"></div>
+      <div class="loader-text">Loading products…</div>
+    </div>
+
+    
+    <div id="emptyState">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-text">No results found</div>
+      <div class="empty-sub">Try a different search or category</div>
+    </div>
+
+    
+    <div id="productsGrid"></div>
+
+  </div>
+
+ 
+  <div class="pagination" id="pagination"></div>
+
+  
+  <div id="model" role="dialog" aria-modal="true">
+    <div class="model-box">
+      <button class="model-close" id="modelClose" aria-label="Close model">✕</button>
+      <div class="model-header">
+        <div class="model-img">
+          <img id="modelImg" src="" alt="Product image"/>
+        </div>
+        <div class="model-info">
+          <div class="model-cat"  id="modelCat"></div>
+          <div class="model-title" id="modelTitle"></div>
+          <div class="model-price" id="modelPrice"></div>
+          <div class="model-rating" id="modelRating"></div>
+        </div>
+      </div>
+      <div class="model-body">
+        <div class="model-desc-label">Description</div>
+        <div class="model-desc" id="modelDesc"></div>
+        <div class="model-actions">
+          <button class="btn-primary"   id="modelAddCart">Add to Cart</button>
+          <button class="btn-secondary" id="modelCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="cartOverlay" aria-hidden="true"></div>
+
+
+  <div id="cartDrawer" role="complementary" aria-label="Shopping cart">
+    <div class="cart-header">
+      <div>
+        <div class="cart-title">Cart</div>
+        <div class="cart-count-label" id="cartCountLabel">0 items</div>
+      </div>
+      <button class="icon-btn" id="cartClose" aria-label="Close cart">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <div class="cart-empty-text">Your cart is empty</div>
+      </div>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-subtotal">
+        <div class="subtotal-label">Subtotal</div>
+        <div class="subtotal-val" id="cartTotal">$0.00</div>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">
+        Checkout
+      </button>
+    </div>
+  </div>
+
+   <div id="toast" role="status" aria-live="polite">
+    <div class="toast-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <path class="toast-check" d="M7 13l3 3 7-7"/>
+      </svg>
+    </div>
+    <span id="toastMsg"></span>
+  </div>
+
+  
+  <script src="app.js"></script>
+
+</body>
+</html>
